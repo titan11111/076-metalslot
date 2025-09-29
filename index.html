@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>METAL SLOT MACHINE</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial Black', 'Impact', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 255, 255, 0.03) 2px,
+                    rgba(0, 255, 255, 0.03) 4px
+                );
+            pointer-events: none;
+            animation: scanline 8s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(10px); }
+        }
+
+        .container {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            border: 3px solid #silver;
+            border-image: linear-gradient(45deg, #666, #999, #666) 1;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 
+                0 0 50px rgba(0, 255, 255, 0.3),
+                inset 0 0 20px rgba(0, 0, 0, 0.5),
+                0 20px 60px rgba(0, 0, 0, 0.7);
+            max-width: 500px;
+            width: 100%;
+            animation: metalShine 3s ease-in-out infinite;
+            position: relative;
+        }
+
+        @keyframes metalShine {
+            0%, 100% { box-shadow: 0 0 50px rgba(0, 255, 255, 0.3), inset 0 0 20px rgba(0, 0, 0, 0.5), 0 20px 60px rgba(0, 0, 0, 0.7); }
+            50% { box-shadow: 0 0 80px rgba(0, 255, 255, 0.5), inset 0 0 30px rgba(0, 0, 0, 0.7), 0 20px 60px rgba(0, 0, 0, 0.7); }
+        }
+
+        .metal-bolts {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: radial-gradient(circle, #999, #666);
+            border-radius: 50%;
+            box-shadow: inset 0 0 3px #000;
+        }
+
+        .metal-bolts:nth-child(1) { top: 5px; left: 5px; }
+        .metal-bolts:nth-child(2) { top: 5px; right: 5px; }
+        .metal-bolts:nth-child(3) { bottom: 5px; left: 5px; }
+        .metal-bolts:nth-child(4) { bottom: 5px; right: 5px; }
+
+        h1 {
+            text-align: center;
+            background: linear-gradient(45deg, #ff6b35, #f72585, #ff6b35);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 36px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 30px rgba(255, 107, 53, 0.5);
+            letter-spacing: 3px;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.5); }
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            border: 2px solid #444;
+            border-radius: 5px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8);
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            display: block;
+            font-size: 12px;
+            color: #00ffff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            display: block;
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff6b35;
+            text-shadow: 0 0 10px rgba(255, 107, 53, 0.5);
+        }
+
+        .slot-machine {
+            background: linear-gradient(135deg, #000 0%, #1a1a1a 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 
+                inset 0 5px 15px rgba(0, 0, 0, 0.9),
+                0 0 20px rgba(0, 255, 255, 0.2);
+            border: 2px solid #333;
+            position: relative;
+        }
+
+        .slot-machine::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #00ffff);
+            border-radius: 10px;
+            opacity: 0.5;
+            z-index: -1;
+            animation: borderRotate 3s linear infinite;
+        }
+
+        @keyframes borderRotate {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        .slot-container {
+            display: flex;
+            justify-content: space-around;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .slot {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            width: 100px;
+            height: 100px;
+            border: 3px solid #444;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            box-shadow: 
+                0 5px 15px rgba(0, 0, 0, 0.5),
+                inset 0 0 10px rgba(0, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slot::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .slot-inner {
+            transition: transform 0.5s ease;
+            z-index: 1;
+        }
+
+        .slot.spinning .slot-inner {
+            animation: spin 0.1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-100px); }
+        }
+
+        .slot.winner {
+            animation: metalGlow 0.5s ease-in-out 3;
+            border-color: #ff6b35;
+        }
+
+        @keyframes metalGlow {
+            0%, 100% {
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(0, 255, 255, 0.1);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(255, 107, 53, 0.8), inset 0 0 20px rgba(255, 107, 53, 0.3);
+                transform: scale(1.1);
+            }
+        }
+
+        .stop-buttons {
+            display: flex;
+            justify-content: space-around;
+            gap: 10px;
+        }
+
+        .stop-button {
+            flex: 1;
+            padding: 10px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #fff;
+            background: linear-gradient(135deg, #c0392b 0%, #e74c3c 100%);
+            border: 2px solid #8b0000;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 3px 10px rgba(0, 0, 0, 0.5),
+                inset 0 -2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .stop-button:hover:not(:disabled) {
+            background: linear-gradient(135deg, #e74c3c 0%, #ff6b35 100%);
+            transform: translateY(-2px);
+            box-shadow: 
+                0 5px 15px rgba(231, 76, 60, 0.5),
+                inset 0 -2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .stop-button:disabled {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-color: #333;
+        }
+
+        .sound-control {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            border: 2px solid #444;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .sound-control:hover {
+            background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+            transform: scale(1.1) rotate(180deg);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+
+        .bet-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .bet-label {
+            font-size: 14px;
+            color: #00ffff;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .bet-select {
+            padding: 10px 15px;
+            font-size: 14px;
+            font-weight: bold;
+            border: 2px solid #444;
+            border-radius: 5px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #ff6b35;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        .bet-select:hover {
+            background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+            box-shadow: 0 0 10px rgba(255, 107, 53, 0.3);
+        }
+
+        .spin-button {
+            width: 100%;
+            padding: 15px;
+            font-size: 24px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #000;
+            background: linear-gradient(135deg, #ff6b35 0%, #f72585 100%);
+            border: 3px solid #ff4444;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+            box-shadow: 
+                0 5px 15px rgba(255, 107, 53, 0.4),
+                inset 0 -3px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .spin-button::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ff6b35, #00ffff, #ff00ff, #ff6b35);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+            border-radius: 5px;
+        }
+
+        .spin-button:hover:not(:disabled)::before {
+            opacity: 1;
+            animation: borderRotate 2s linear infinite;
+        }
+
+        .spin-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 10px 25px rgba(255, 107, 53, 0.6),
+                inset 0 -3px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .spin-button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .spin-button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            border-color: #333;
+        }
+
+        .message {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .message.win {
+            background: linear-gradient(135deg, #00ff00 0%, #00cc00 100%);
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+            animation: pulse 0.5s ease-in-out 2;
+        }
+
+        .message.lose {
+            background: linear-gradient(135deg, #8b0000 0%, #cc0000 100%);
+            color: white;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+
+        .message.jackpot {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #000;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+            animation: jackpotAnimation 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes jackpotAnimation {
+            0%, 100% { 
+                transform: scale(1) rotate(0deg);
+                box-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+            }
+            50% { 
+                transform: scale(1.1) rotate(5deg);
+                box-shadow: 0 0 50px rgba(255, 215, 0, 1);
+            }
+        }
+
+        .rules {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            border: 1px solid #444;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .rules h2 {
+            font-size: 16px;
+            color: #00ffff;
+            margin-bottom: 10px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .rules ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .rules li {
+            padding: 5px 0;
+            font-size: 12px;
+            color: #aaa;
+            border-bottom: 1px solid #333;
+        }
+
+        .rules li:last-child {
+            border-bottom: none;
+        }
+
+        .reset-button {
+            width: 100%;
+            padding: 10px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #aaa;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            border: 2px solid #444;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        .reset-button:hover {
+            background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+            color: #00ffff;
+            box-shadow: 
+                inset 0 2px 5px rgba(0, 0, 0, 0.5),
+                0 0 10px rgba(0, 255, 255, 0.3);
+        }
+
+        /* スマホ対応 */
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 28px;
+            }
+            
+            .slot {
+                width: 80px;
+                height: 80px;
+                font-size: 40px;
+            }
+            
+            .spin-button {
+                font-size: 18px;
+            }
+            
+            .score-value {
+                font-size: 20px;
+            }
+            
+            .rules li {
+                font-size: 11px;
+            }
+            
+            .message {
+                font-size: 14px;
+            }
+
+            .stop-button {
+                font-size: 10px;
+                padding: 8px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .slot {
+                width: 70px;
+                height: 70px;
+                font-size: 35px;
+            }
+            
+            .bet-select {
+                font-size: 12px;
+                padding: 8px 12px;
+            }
+        }
+
+        /* 電光掲示板エフェクト */
+        @keyframes electric {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+    </style>
+</head>
+<body>
+    <button id="soundToggle" class="sound-control" title="SOUND ON/OFF">🔊</button>
+    
+    <div class="container">
+        <div class="metal-bolts"></div>
+        <div class="metal-bolts"></div>
+        <div class="metal-bolts"></div>
+        <div class="metal-bolts"></div>
+        
+        <h1>⚡ METAL SLOT ⚡</h1>
+        
+        <div class="score-board">
+            <div class="score-item">
+                <span class="score-label">CREDITS</span>
+                <span id="coins" class="score-value">100</span>
+            </div>
+            <div class="score-item">
+                <span class="score-label">HIGH SCORE</span>
+                <span id="highScore" class="score-value">100</span>
+            </div>
+        </div>
+
+        <div class="slot-machine">
+            <div class="slot-container">
+                <div class="slot" id="slot1">
+                    <div class="slot-inner">💀</div>
+                </div>
+                <div class="slot" id="slot2">
+                    <div class="slot-inner">💀</div>
+                </div>
+                <div class="slot" id="slot3">
+                    <div class="slot-inner">💀</div>
+                </div>
+            </div>
+            <div class="stop-buttons">
+                <button id="stopButton1" class="stop-button" disabled>STOP 1</button>
+                <button id="stopButton2" class="stop-button" disabled>STOP 2</button>
+                <button id="stopButton3" class="stop-button" disabled>STOP 3</button>
+            </div>
+        </div>
+
+        <div class="bet-section">
+            <label for="betAmount" class="bet-label">BET:</label>
+            <select id="betAmount" class="bet-select">
+                <option value="1">1 CREDIT</option>
+                <option value="5">5 CREDITS</option>
+                <option value="10">10 CREDITS</option>
+                <option value="20">20 CREDITS</option>
+            </select>
+        </div>
+
+        <button id="spinButton" class="spin-button">
+            🔥 SPIN 🔥
+        </button>
+
+        <div id="message" class="message"></div>
+
+        <div class="rules">
+            <h2>⚙️ PAYOUTS ⚙️</h2>
+            <ul>
+                <li>💀💀💀 SKULL × 3 → BET × 10</li>
+                <li>⚡⚡⚡ THUNDER × 3 → BET × 15</li>
+                <li>🔥🔥🔥 FIRE × 3 → BET × 20</li>
+                <li>⚔️⚔️⚔️ SWORD × 3 → BET × 30</li>
+                <li>🎸🎸🎸 GUITAR × 3 → BET × 50</li>
+                <li>🤘🤘🤘 METAL HORNS × 3 → BET × 100</li>
+                <li>TWO OF A KIND → BET × 2</li>
+            </ul>
+        </div>
+
+        <button id="resetButton" class="reset-button">
+            RESET GAME
+        </button>
+    </div>
+
+    <script>
+        // Web Audio API のセットアップ
+        let audioContext;
+        let soundEnabled = true;
+
+        // AudioContextの初期化
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // メタルな音を生成する関数
+        function playSound(type) {
+            if (!soundEnabled || !audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            const distortion = audioContext.createWaveShaper();
+            
+            // ディストーション効果を追加
+            function makeDistortionCurve(amount) {
+                const samples = 44100;
+                const curve = new Float32Array(samples);
+                const deg = Math.PI / 180;
+                for (let i = 0; i < samples; i++) {
+                    const x = (i * 2) / samples - 1;
+                    curve[i] = ((3 + amount) * x * 20 * deg) / (Math.PI + amount * Math.abs(x));
+                }
+                return curve;
+            }
+            
+            distortion.curve = makeDistortionCurve(400);
+            distortion.oversample = '4x';
+            
+            oscillator.connect(distortion);
+            distortion.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            const now = audioContext.currentTime;
+            
+            switch(type) {
+                case 'spin':
+                    // 重低音スピン
+                    oscillator.type = 'sawtooth';
+                    oscillator.frequency.setValueAtTime(50, now);
+                    oscillator.frequency.exponentialRampToValueAtTime(30, now + 0.1);
+                    gainNode.gain.setValueAtTime(0.4, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.1);
+                    break;
+                    
+                case 'stop':
+                    // メタリックストップ音
+                    oscillator.type = 'square';
+                    oscillator.frequency.setValueAtTime(1000, now);
+                    oscillator.frequency.exponentialRampToValueAtTime(200, now + 0.05);
+                    gainNode.gain.setValueAtTime(0.6, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.05);
+                    break;
+                    
+                case 'win':
+                    // パワーコード風勝利音
+                    oscillator.type = 'sawtooth';
+                    oscillator.frequency.setValueAtTime(110, now);
+                    gainNode.gain.setValueAtTime(0.5, now);
+                    
+                    // パワーコード進行
+                    const powerChords = [110, 146, 164, 220];
+                    powerChords.forEach((freq, i) => {
+                        const startTime = now + i * 0.15;
+                        oscillator.frequency.setValueAtTime(freq, startTime);
+                    });
+                    
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.8);
+                    break;
+                    
+                case 'jackpot':
+                    // メタルリフ風ジャックポット
+                    const notes = [82, 110, 123, 164, 110, 123, 164, 220];
+                    notes.forEach((freq, i) => {
+                        const osc = audioContext.createOscillator();
+                        const gain = audioContext.createGain();
+                        const dist = audioContext.createWaveShaper();
+                        
+                        dist.curve = makeDistortionCurve(600);
+                        osc.type = 'sawtooth';
+                        osc.connect(dist);
+                        dist.connect(gain);
+                        gain.connect(audioContext.destination);
+                        
+                        const startTime = now + i * 0.1;
+                        osc.frequency.setValueAtTime(freq, startTime);
+                        gain.gain.setValueAtTime(0.4, startTime);
+                        gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.2);
+                        osc.start(startTime);
+                        osc.stop(startTime + 0.2);
+                    });
+                    break;
+                    
+                case 'lose':
+                    // ダウンチューニング風負け音
+                    oscillator.type = 'sawtooth';
+                    oscillator.frequency.setValueAtTime(220, now);
+                    oscillator.frequency.exponentialRampToValueAtTime(55, now + 0.5);
+                    gainNode.gain.setValueAtTime(0.3, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.5);
+                    break;
+                    
+                case 'coin':
+                    // メタリックコイン音
+                    oscillator.type = 'triangle';
+                    oscillator.frequency.setValueAtTime(2000, now);
+                    oscillator.frequency.exponentialRampToValueAtTime(1000, now + 0.05);
+                    gainNode.gain.setValueAtTime(0.4, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.1);
+                    break;
+            }
+        }
+
+        // ゲームの設定（メタルなシンボル）
+        const symbols = ['💀', '⚡', '🔥', '⚔️', '🎸', '🤘'];
+        const symbolNames = {
+            '💀': 'SKULL',
+            '⚡': 'THUNDER',
+            '🔥': 'FIRE',
+            '⚔️': 'SWORD',
+            '🎸': 'GUITAR',
+            '🤘': 'METAL HORNS'
+        };
+
+        const payouts = {
+            '💀': 10,
+            '⚡': 15,
+            '🔥': 20,
+            '⚔️': 30,
+            '🎸': 50,
+            '🤘': 100
+        };
+
+        // ゲームの状態
+        let coins = 100;
+        let highScore = 100;
+        let isSpinning = false;
+        let slotResults = ['', '', ''];
+        let slotIntervals = [null, null, null];
+        let slotStopped = [false, false, false];
+
+        // DOM要素を取得
+        const slot1 = document.getElementById('slot1');
+        const slot2 = document.getElementById('slot2');
+        const slot3 = document.getElementById('slot3');
+        const slots = [slot1, slot2, slot3];
+        
+        const stopButton1 = document.getElementById('stopButton1');
+        const stopButton2 = document.getElementById('stopButton2');
+        const stopButton3 = document.getElementById('stopButton3');
+        const stopButtons = [stopButton1, stopButton2, stopButton3];
+        
+        const spinButton = document.getElementById('spinButton');
+        const resetButton = document.getElementById('resetButton');
+        const coinsDisplay = document.getElementById('coins');
+        const highScoreDisplay = document.getElementById('highScore');
+        const messageDisplay = document.getElementById('message');
+        const betSelect = document.getElementById('betAmount');
+        const soundToggle = document.getElementById('soundToggle');
+
+        // サウンドボタンの設定
+        soundToggle.addEventListener('click', () => {
+            initAudio();
+            soundEnabled = !soundEnabled;
+            soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) {
+                playSound('coin');
+            }
+        });
+
+        // ローカルストレージから最高スコアを読み込み
+        function loadHighScore() {
+            const saved = localStorage.getItem('metalSlotHighScore');
+            if (saved) {
+                highScore = parseInt(saved);
+                highScoreDisplay.textContent = highScore;
+            }
+        }
+
+        // 最高スコアを保存
+        function saveHighScore() {
+            if (coins > highScore) {
+                highScore = coins;
+                highScoreDisplay.textContent = highScore;
+                localStorage.setItem('metalSlotHighScore', highScore);
+            }
+        }
+
+        // コインの表示を更新
+        function updateCoinsDisplay() {
+            coinsDisplay.textContent = coins;
+            saveHighScore();
+        }
+
+        // メッセージを表示
+        function showMessage(text, type = '') {
+            messageDisplay.textContent = text;
+            messageDisplay.className = 'message';
+            if (type) {
+                messageDisplay.classList.add(type);
+            }
+            
+            setTimeout(() => {
+                if (messageDisplay.textContent === text) {
+                    messageDisplay.textContent = '';
+                    messageDisplay.className = 'message';
+                }
+            }, 3000);
+        }
+
+        // ランダムなシンボルを取得
+        function getRandomSymbol() {
+            return symbols[Math.floor(Math.random() * symbols.length)];
+        }
+
+        // スロットを回転させる
+        function startSpinningSlot(slotIndex) {
+            const slot = slots[slotIndex];
+            const slotInner = slot.querySelector('.slot-inner');
+            slot.classList.add('spinning');
+            
+            let soundCounter = 0;
+            slotIntervals[slotIndex] = setInterval(() => {
+                slotInner.textContent = getRandomSymbol();
+                soundCounter++;
+                if (soundCounter % 3 === 0) {
+                    playSound('spin');
+                }
+            }, 100);
+        }
+
+        // スロットを停止させる
+        function stopSlot(slotIndex) {
+            if (slotStopped[slotIndex]) return;
+            
+            const slot = slots[slotIndex];
+            const slotInner = slot.querySelector('.slot-inner');
+            
+            clearInterval(slotIntervals[slotIndex]);
+            slot.classList.remove('spinning');
+            
+            const finalSymbol = getRandomSymbol();
+            slotInner.textContent = finalSymbol;
+            slotResults[slotIndex] = finalSymbol;
+            slotStopped[slotIndex] = true;
+            stopButtons[slotIndex].disabled = true;
+            
+            playSound('stop');
+            
+            if (slotStopped.every(stopped => stopped)) {
+                checkResult();
+            }
+        }
+
+        // 結果をチェック
+        function checkResult() {
+            const symbol1 = slotResults[0];
+            const symbol2 = slotResults[1];
+            const symbol3 = slotResults[2];
+            const betAmount = parseInt(betSelect.value);
+            
+            let winAmount = 0;
+            let message = '';
+            
+            if (symbol1 === symbol2 && symbol2 === symbol3) {
+                winAmount = betAmount * payouts[symbol1];
+                coins += winAmount;
+                
+                if (symbol1 === '🤘') {
+                    message = `🔥 MEGA JACKPOT!!! ${winAmount} CREDITS! 🔥`;
+                    showMessage(message, 'jackpot');
+                    playSound('jackpot');
+                } else {
+                    message = `⚡ ${symbolNames[symbol1]} TRIPLE! +${winAmount} CREDITS! ⚡`;
+                    showMessage(message, 'win');
+                    playSound('win');
+                }
+                
+                slots.forEach(slot => {
+                    slot.classList.add('winner');
+                    setTimeout(() => slot.classList.remove('winner'), 1500);
+                });
+            }
+            else if (symbol1 === symbol2 || symbol2 === symbol3 || symbol1 === symbol3) {
+                winAmount = betAmount * 2;
+                coins += winAmount;
+                message = `DOUBLE! +${winAmount} CREDITS!`;
+                showMessage(message, 'win');
+                playSound('win');
+                
+                if (symbol1 === symbol2) {
+                    [slots[0], slots[1]].forEach(slot => {
+                        slot.classList.add('winner');
+                        setTimeout(() => slot.classList.remove('winner'), 1500);
+                    });
+                } else if (symbol2 === symbol3) {
+                    [slots[1], slots[2]].forEach(slot => {
+                        slot.classList.add('winner');
+                        setTimeout(() => slot.classList.remove('winner'), 1500);
+                    });
+                } else {
+                    [slots[0], slots[2]].forEach(slot => {
+                        slot.classList.add('winner');
+                        setTimeout(() => slot.classList.remove('winner'), 1500);
+                    });
+                }
+            }
+            else {
+                message = 'NO LUCK... TRY AGAIN!';
+                showMessage(message, 'lose');
+                playSound('lose');
+            }
+            
+            updateCoinsDisplay();
+            
+            isSpinning = false;
+            spinButton.disabled = false;
+            
+            if (coins <= 0) {
+                setTimeout(() => {
+                    showMessage('GAME OVER! PRESS RESET!', 'lose');
+                    spinButton.disabled = true;
+                }, 1000);
+            }
+        }
+
+        // スピン処理
+        function spin() {
+            if (isSpinning || coins <= 0) return;
+            
+            initAudio();
+            
+            const betAmount = parseInt(betSelect.value);
+            
+            if (betAmount > coins) {
+                showMessage('NOT ENOUGH CREDITS!', 'lose');
+                return;
+            }
+            
+            isSpinning = true;
+            spinButton.disabled = true;
+            slotStopped = [false, false, false];
+            slotResults = ['', '', ''];
+            messageDisplay.textContent = '';
+            messageDisplay.className = 'message';
+            
+            coins -= betAmount;
+            updateCoinsDisplay();
+            playSound('coin');
+            
+            for (let i = 0; i < 3; i++) {
+                startSpinningSlot(i);
+                stopButtons[i].disabled = false;
+            }
+        }
+
+        // リセット処理
+        function reset() {
+            slotIntervals.forEach((interval, index) => {
+                if (interval) {
+                    clearInterval(interval);
+                    slots[index].classList.remove('spinning');
+                }
+            });
+            
+            coins = 100;
+            updateCoinsDisplay();
+            spinButton.disabled = false;
+            isSpinning = false;
+            messageDisplay.textContent = '';
+            messageDisplay.className = 'message';
+            
+            slots.forEach((slot, index) => {
+                slot.querySelector('.slot-inner').textContent = '💀';
+                stopButtons[index].disabled = true;
+            });
+            
+            showMessage('GAME RESET! ROCK ON!', 'win');
+            playSound('coin');
+        }
+
+        // イベントリスナーの設定
+        spinButton.addEventListener('click', spin);
+        resetButton.addEventListener('click', reset);
+        
+        stopButtons.forEach((button, index) => {
+            button.addEventListener('click', () => stopSlot(index));
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !isSpinning && coins > 0) {
+                spin();
+            }
+            if (isSpinning) {
+                if (e.key === '1' && !stopButtons[0].disabled) stopSlot(0);
+                if (e.key === '2' && !stopButtons[1].disabled) stopSlot(1);
+                if (e.key === '3' && !stopButtons[2].disabled) stopSlot(2);
+            }
+        });
+
+        spinButton.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (!isSpinning && coins > 0) {
+                spin();
+            }
+        });
+
+        // ページ読み込み時の初期化
+        window.addEventListener('load', () => {
+            loadHighScore();
+            showMessage('WELCOME TO METAL SLOT!', 'win');
+            
+            document.addEventListener('click', () => {
+                initAudio();
+                if (audioContext && audioContext.state === 'suspended') {
+                    audioContext.resume();
+                }
+            }, { once: true });
+        });
+    </script>
+</body>
+</html>
